@@ -28,6 +28,7 @@ No build step and no dependencies. Serve the folder and open it:
 - `js/layout.js`: places the gates and routes the wires.
 - `js/stage.js`, `js/chipview.js`, `js/outer.js`, `js/gpu.js`: the WebGL 2 picture.
 - `js/how.js`: the "How is that possible?" page.
+- `js/twin.js`, `js/why.js`: what a broken gate does. A worker runs the chip twice from the moment of the break, with and without it, and compares them beat by beat; the box puts the result into words.
 - `js/app.js`, `js/flight.js`, `js/ride.js`, `js/labels.js`, `js/words.js`: controls, camera, signal ride and text.
 
 ## Tests
@@ -39,6 +40,7 @@ Plain Node, no packages:
     node test/same-chip.js           # both games run on the same processor, gate for gate
     node test/game-on-chip.js 5000 snake   # a game itself: gates against the emulator
     node test/snake.js 300000 auto   # long games of Snake, the picture checked after every step
+    node test/twin.js snake 20       # what the box says about a broken gate is what happens
     node test/layout.js snake        # no shorts, every wire connected
     node test/ride.js snake          # the signal ride follows a real chain of gates
     node test/faults.js              # what random jammed gates do to the picture

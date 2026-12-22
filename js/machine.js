@@ -11,6 +11,7 @@
       this.sim = new NN.Sim(info.nl, seed || 11);
       this.left = 0; this.right = 0;
       this.glow = new Float32Array(1024);   // what the eye sees of each pixel
+      this.lit = new Uint8Array(1024);      // pixels that were on at any time since this was cleared
       this.bits = info.screen.flat();
       this.delays = 88;                     // gate delays per clock cycle, measured as it runs
       this.owed = 0;
@@ -39,7 +40,7 @@
      */
     run(dt, speed, full, budget) {
       const s = this.sim, t0 = performance.now();
-      const see = (w) => { const v = s.val, b = this.bits, g = this.glow; for (let i = 0; i < 1024; i++) g[i] += ((v[b[i]] ? 1 : 0) - g[i]) * w; };
+      const see = (w) => { const v = s.val, b = this.bits, g = this.glow, l = this.lit; for (let i = 0; i < 1024; i++) { const on = v[b[i]]; l[i] |= on; g[i] += (on - g[i]) * w; } };
       if (full) {
         this.frac = 0;
         this.owed = Math.min(this.owed + dt * HZ, HZ / 12);

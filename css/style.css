@@ -71,6 +71,16 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
 [data-place="outside"] #say.card #sayacts button:hover { background: #504d53; }
 .state { font: 500 13px/1.4 var(--mono); letter-spacing: -.02em; color: var(--lit); margin-top: 8px; min-height: 1.4em; }
 [data-place="outside"] .state { color: inherit; }
+/* what a broken gate does. The room for the answer is there from the start, so that nothing moves */
+.finding { margin-top: 12px; border-top: 1px solid rgba(251, 246, 234, .22); padding-top: 2px; }
+.finding p:last-child { min-height: 5.7em; font-size: 17px; line-height: 1.42; text-wrap: pretty; margin-top: 2px; }
+[data-place="outside"] #say.card table { display: none; }
+/* next to the console only the outcome counts, and the screen and the red buttons stay free */
+[data-place="outside"] #say:has(.finding) { max-width: 392px; padding: 12px 16px 13px; }
+[data-place="outside"] .finding .state { margin-top: 3px; }
+[data-place="outside"] #say.card .finding p:last-child { font-size: 15px; line-height: 1.38; min-height: 5.55em; }
+[data-place="outside"] #say:has(.finding) #saytext { display: none; }
+[data-place="outside"] .finding { border: 0; margin: 0; padding: 0; }
 #sayacts { display: flex; flex-wrap: wrap; gap: 8px; }
 #sayacts:not(:empty) { margin-top: 12px; }
 #sayacts button { font-size: 15px; padding: 0 14px; }
@@ -179,7 +189,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   #low { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   #say { max-width: none; justify-self: stretch; }
   [data-place="outside"] #say { min-height: 53px; }      /* so the console stays put when the words go */
-  #saytext { font-size: 16px; }
+  #saytext, .finding p:last-child { font-size: 16px; }
+  .finding { margin-top: 9px; }
+  #say:has(.finding) table { display: none; }
   [data-place="inside"] #say { padding: 12px 14px 13px; }
   /* the truth table lies on its side, so that the gate stays in view */
   #say table, #say table tbody { display: flex; }
@@ -212,8 +224,17 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   h1 { font-size: clamp(44px, 7vw, 92px); }
   #live { width: 140px; }
 }
+/* a small phone: the answer needs the place of the speed control */
+@media (max-width: 719px) and (max-height: 740px) { [data-place="inside"]:has(.finding) #clock { visibility: hidden; } }
 /* a phone on its side: words, console, buttons, next to each other */
 @media (max-height: 480px) and (min-width: 560px) {
+  [data-place="outside"] #say.card .finding p:last-child { min-height: 0; line-height: 1.32; }
+  [data-place="outside"] #say.card:has(.finding) { width: 212px; }
+  #say:has(.finding) table { display: none; }
+  .finding { margin-top: 7px; }
+  .finding p:last-child { font-size: 15px; line-height: 1.32; min-height: 5.3em; }
+  .finding .state { margin-top: 4px; }
+  #say:has(.finding) #sayacts { margin-top: 8px; }
   [data-place="outside"] #intro { display: block; right: auto; width: 188px; }
   h1#title#title { font-size: 46px; margin-bottom: 9px; }
   #app[data-place="outside"] #intro p { display: block; font-size: 14px; line-height: 1.36; }

@@ -30,11 +30,17 @@ jobs:
       - run: node test/snake.js 200000 mixed
       - run: node test/game-on-chip.js 5000 bricks
       - run: node test/game-on-chip.js 5000 snake
+      - run: node test/twin.js bricks 15
+      - run: node test/twin.js snake 15
       - run: node test/layout.js bricks
       - run: node test/layout.js snake
       - run: node test/ride.js bricks
       - run: node test/ride.js snake
       - run: mkdir dist && cp -R index.html favicon.svg preview.jpg CNAME css js dist/
+      # a new address for every version, so that nobody runs old and new files together
+      - run: |
+          sed -i.bak -E "s#(src|href)=\"((js|css)/[^\"]+)\"#\1=\"\2?v=${GITHUB_SHA::8}\"#" dist/index.html
+          rm dist/index.html.bak
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

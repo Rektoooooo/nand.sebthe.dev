@@ -32,6 +32,7 @@
     bricks: {
       name: "Bricks", source: "gameSource", hint: "to take over",
       scratch: "Sixteen bytes: the ball's speed, the bricks left, who is playing.",
+      bytes: ["where the ball was drawn last", "where the ball was drawn last", "how fast the ball moves sideways", "how fast the ball moves up or down", "who is playing", "how many bricks are left", "where on the paddle to catch the ball", "how long the beep lasts", "which frame this is", "the last roll of the dice", "how fast this game goes"],
       // the film stuck on the screen glass: coloured strips over the wall
       tint: (y) => (y >= 3 && y < 15 ? [[1, .33, .20], [1, .60, .16], [.96, .86, .30], [.42, .86, .52]][Math.floor((y - 3) / 3)] : [.72, .93, 1]),
       film: "row < 3. || row >= 15. ? vec3(.62, .88, 1.) : row < 6. ? vec3(1., .30, .17) : row < 9. ? vec3(1., .56, .12) : row < 12. ? vec3(.98, .88, .28) : vec3(.38, .92, .55)",
@@ -49,6 +50,7 @@
     snake: {
       name: "Snake", source: "snakeSource", hint: "to turn the snake", note: 10,       // note: where it keeps the buttons it saw last
       scratch: "Sixteen bytes: where the head and the tail are, where the food is, who is playing. The rest of the snake is remembered by the picture.",
+      bytes: ["where the head is", "where the head is", "which way the snake is going", "where the tail is", "where the tail is", "how much the snake still has to grow", "where the food is", "how much the snake has eaten", "when the next step is due", "which frame this is", "which buttons were down", "who is playing", "how long the beep lasts", "how far along its path the snake is", "how far it is safe to jump", "the best jump so far"],
       tint: () => [.66, 1, .46],
       film: "vec3(.55, 1., .34)",
       faults: [

@@ -6,6 +6,7 @@
   const paint = () => new Promise((r) => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 120); });
   const app = $("app"), view = $("view"), over = $("labels");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const version = new URL(document.currentScript.src).search;      // the worker has to be the same one
 
   async function start() {
     await paint();
@@ -325,13 +326,29 @@
       else s.count = `Gate ${s.r.choose.length + i + 1} of ${s.r.choose.length + p.nodes.length - 1}`;
     }
 
-    function mend() { sim.repairAll(); fault = null; still = 0; M.reset(); }
+    function mend() { sim.repairAll(); fault = null; still = 0; test = null; M.reset(); }
+
+    // What a break does is found out by a worker, on two more copies of the chip (see twin.js).
+    const why = new NN.Why(info, sim), TRIAL = 6;      // seconds of the chip's time to compare
+    let lab = null, test = null, trials = 0;
+    function examine(snap, g, v) {
+      test = null; if (lab === false) return;
+      try {
+        if (!lab) {
+          lab = new Worker("js/twin.js" + version);
+          lab.onerror = () => { lab = false; test = null; };
+          lab.onmessage = ({ data }) => { if (!test || data.id !== test.id) return; test.r = data.r; if (data.r.beats === data.r.total) test.text = why.effect(data.r, test.v); };
+        }
+        lab.postMessage({ id: ++trials, source: NN.game.source, snap, gate: g, v, seconds: TRIAL }); test = { id: trials, g, v, r: null, text: "" };
+      } catch (_) { lab = false; }
+    }
+    function breakGate(g, v) { const snap = NN.snapshot(M); sim.jam(g, v); still = 0; examine(snap, g, v); }
     async function breakOne(quick) {
       stopShow(); choose(-1);
-      sim.repairAll();
+      sim.repairAll(); test = null;
       faultNo = (faultNo + 1) % NN.faults.length;
       const f = NN.faults[faultNo], g = nl.name.indexOf(f.net), back = outside() || cam.e > 9000 ? 0 : 2;
-      const snap = () => { sim.jam(g, f.v); if (f.fresh) M.reset(); fault = { ...f, gate: g }; still = 0; F.jolt = 1; };
+      const snap = () => { if (f.fresh) M.reset(); breakGate(g, f.v); fault = { ...f, gate: g }; F.jolt = 1; };
       if (quick || F.calm) {
         // a clean game first, so that the damage on screen is all this gate's doing
         const me = (show = { kind: "again", note: ["As good as new", "All gates repaired. Now for a different one."] });
@@ -349,7 +366,7 @@
     $("dive").addEventListener("click", () => { if (show && show.kind === "tour") { stopShow(); return; } if (outside()) tour(); else { stopShow(); go(0); } });
     $("ride").addEventListener("click", () => { if (show && show.kind === "ride") stopShow(); else ride(); });
     $("break").addEventListener("click", () => { if (sim.broken.size) { stopShow(); mend(); } else breakOne(); });
-    $("restart").addEventListener("click", () => { still = 0; M.reset(); });
+    $("restart").addEventListener("click", () => { still = 0; M.reset(); if (test) examine(NN.snapshot(M), test.g, test.v); });
     NN.how(M, info, { still: () => { keys.clear(); thumbs.clear(); hands(); }, breakOne: () => breakOne(), dive: () => tour() });
     $("mini").addEventListener("click", () => { stopShow(); go(0); });
 
@@ -358,7 +375,10 @@
     let note = null, noteH = 0, said = "", still = 0, seen = "";
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
     const act = (id, text, fn, cls) => { const b = el("button", cls || "", text); b.type = "button"; b.id = id; b.addEventListener("click", fn); return b; };
-    let lamps = null, counter = null;
+    let lamps = null, counter = null, finding = null;
+    const stuck = (g, v) => ({ t: `${title(g)}, stuck ${v ? "on" : "off"}`, p: why.job(g) });
+    const found = () => { const box = el("div", "finding"); finding = [el("p", "state"), el("p")]; finding[0].setAttribute("aria-live", "off"); box.append(...finding); return box; };
+    const visit = (g) => act("where", "Show me the gate", () => { choose(g); F.to({ x: L.gx[g] + 5, y: L.gy[g] + 6, h: 90 / Math.min(1, F.aspect) }); });
 
     /** Decide what the panel should say, as a key and a way to fill it. */
     function words() {
@@ -367,8 +387,9 @@
       if (pick >= 0) return card(pick);
       if (fault && h > 1050 && !(show && show.kind === "tour")) {
         const stuck = still > 260;
-        return { key: "fault" + faultNo + stuck, t: fault.title, p: fault.text + (stuck ? " Now the program has lost its way and stopped." : ""), acts: () => [act("another", "Break another", () => breakOne(true)), act("where", "Show me the gate", () => { choose(fault.gate); F.to({ x: L.gx[fault.gate] + 5, y: L.gy[fault.gate] + 6, h: 90 / Math.min(1, F.aspect) }); })] };
+        return { key: "fault" + faultNo + stuck, t: fault.title, p: fault.text + (stuck ? " Now the program has lost its way and stopped." : ""), acts: () => [act("another", "Break another", () => breakOne(true)), visit(fault.gate)] };
       }
+      if (test && h > 1050 && !show) { const { g, v } = test; return { key: "test" + test.id, ...stuck(g, v), extra: found, acts: () => [visit(g)] }; }
       if (sim.broken.size && h > 1050 && !show) return { key: "mine" + sim.broken.size + (still > 260), t: sim.broken.size === 1 ? "One broken gate" : `${sim.broken.size} broken gates`, p: still > 260 ? "The game has stopped. Not every gate can be missed." : "And the game still runs, more or less." };
       if (note) return { key: "note" + note[0], t: note[0], p: note[1] };
       if (outside()) return played ? { key: "playing", t: "", p: "" } : { key: "idle" + tourDone, t: tourDone ? "And that is one pixel" : "It is playing itself", p: matchMedia("(pointer: coarse)").matches ? `Press the red buttons ${NN.game.hint}.` : `Press ← and → or the red buttons ${NN.game.hint}.` };
@@ -383,22 +404,24 @@
     const conducts = (c) => { const g = c.gate, A = sim.val[sim.a[g]], B = sim.val[sim.b[g]]; return !!(c.i === 0 ? !A : c.i === 1 ? !B : c.i === 2 ? A : B); };
 
     function card(g) {
-      const inv = nl.a[g] === nl.b[g], jam = sim.broken.get(g);
+      const inv = nl.a[g] === nl.b[g], jam = sim.broken.get(g), mine = test && test.g === g;
       return {
-        key: "card" + g + jam, t: title(g), p: jam !== undefined ? `Stuck ${jam ? "on" : "off"}, whatever its inputs say.` : inv ? "A NAND with both inputs tied together. It turns a one into a zero and back." : `Part of the block called ${(NN.blockNames[nl.block[g]] || ["Outside world"])[0]}. Its output goes to ${sim.first[g + 1] - sim.first[g]} other gate${sim.first[g + 1] - sim.first[g] === 1 ? "" : "s"}.`,
+        key: "card" + g + jam + (mine ? test.id : ""), t: title(g), p: inv ? `Both inputs are tied together, so it turns a one into a zero and back. ${why.job(g)}` : `${why.job(g)} Its output goes to ${sim.first[g + 1] - sim.first[g]} other gate${sim.first[g + 1] - sim.first[g] === 1 ? "" : "s"}.`,
+        ...(jam === undefined ? {} : stuck(g, jam)),
         extra: () => {
           const t = el("table"), head = el("tr"); for (const s of inv ? ["In", "Out"] : ["A", "B", "Out"]) head.append(el("th", "", s)); t.append(head); lamps = [];
           for (const [a, b] of inv ? [[0, 0], [1, 1]] : [[0, 0], [0, 1], [1, 0], [1, 1]]) { const tr = el("tr"); const out = jam ?? 1 - (a & b); for (const v of inv ? [a, out] : [a, b, out]) tr.append(el("td", v ? "one" : "", v)); t.append(tr); lamps.push([tr, a, b, g]); }
-          return t;
+          if (!mine) return t;
+          const both = el("div"); both.append(t, found()); return both;
         },
-        acts: () => [...[1, 0].filter((v) => v !== jam).map((v) => act("jam" + v, v ? "Jam it on" : "Jam it off", () => { sim.jam(g, v); fault = null; still = 0; })), ...(jam !== undefined ? [act("mend", "Repair", () => mend(), "main")] : []), act("close", "Close", () => choose(-1), "small")],
+        acts: () => [...[1, 0].filter((v) => v !== jam).map((v) => act("jam" + v, v ? "Jam it on" : "Jam it off", () => { breakGate(g, v); fault = null; })), ...(jam !== undefined ? [act("mend", "Repair", () => mend(), "main")] : []), act("close", "Close", () => choose(-1), "small")],
       };
     }
 
     function say() {
       const w = words();
       if (w.key !== said) {
-        said = w.key; lamps = null; counter = null;
+        said = w.key; lamps = null; counter = null; finding = null;
         $("saytitle").textContent = w.t; $("saytext").textContent = w.p; $("say").hidden = !w.t;
         const x = $("sayextra"), a = $("sayacts"); x.replaceChildren(); a.replaceChildren();
         if (w.extra) x.append(w.extra());
@@ -407,6 +430,12 @@
         if (w.acts) a.append(...w.acts());
         $("say").classList.toggle("card", !!(sim.broken.size || w.acts));
         if (outside()) measure();
+      }
+      if (finding && test) {
+        const { r, text } = test, s = r ? r.beats / NN.Machine.HZ : 0, later = text && still > 260 && r.moved > r.beats - 1.5 * NN.Machine.HZ ? " By now it has stopped." : "";
+        const copy = sim.broken.size > 1 ? "a copy without it" : "a healthy copy";
+        const a = `${s.toFixed(1)} s next to ${copy}`, b = text ? text + later : "Comparing them, gate by gate.";
+        if (finding[0].textContent !== a) finding[0].textContent = a; if (finding[1].textContent !== b) finding[1].textContent = b;
       }
       if (counter && show) { const t = show.count || ""; if (counter.textContent !== t) counter.textContent = t; }
       if (lamps) for (const [tr, a, b, g] of lamps) { const on = sim.val[nl.a[g]] === a && sim.val[nl.b[g]] === b; if (tr.classList.contains("now") !== on) tr.classList.toggle("now", on); }
@@ -450,7 +479,7 @@
       if (!full && was > FULL * .8) M.frac = 0;
       pass();
       M.run(dt, speed, full, 9);
-      if (full && sim.broken.size && !(frame % 6)) { let x = 7; for (let i = 0; i < 1024; i++) x = (Math.imul(x, 31) + sim.val[M.bits[i]]) | 0; if (x === hashOld) still += 6; else still = 0; hashOld = x; }
+      if (full && sim.broken.size && !(frame % 6)) { let x = 7; for (let i = 0; i < 1024; i++) x = (Math.imul(x, 31) + M.lit[i]) | 0; M.lit.fill(0); if (x === hashOld) still += 6; else still = 0; hashOld = x; }
       beep();
 
       // camera
