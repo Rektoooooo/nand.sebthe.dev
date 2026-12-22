@@ -11,6 +11,7 @@
     await paint();
     const game = NN.choose(/^\?snake\b/.test(location.search) ? "snake" : "bricks"), program = NN.assemble(NN[game.source]), info = NN.buildChip(program.words);
     $("count").textContent = num(info.gates);
+    $("swap").addEventListener("click", NN.swap);
     $("swap").textContent = $("how-swap").textContent = `Play ${game === NN.games.snake ? "Bricks" : "Snake"}`;
     $("boottext").textContent = `Placing ${num(info.gates)} gates`;
     await paint();
@@ -349,7 +350,6 @@
     $("ride").addEventListener("click", () => { if (show && show.kind === "ride") stopShow(); else ride(); });
     $("break").addEventListener("click", () => { if (sim.broken.size) { stopShow(); mend(); } else breakOne(); });
     $("restart").addEventListener("click", () => { still = 0; M.reset(); });
-    $("swap").addEventListener("click", NN.swap);
     NN.how(M, info, { still: () => { keys.clear(); thumbs.clear(); hands(); }, breakOne: () => breakOne(), dive: () => tour() });
     $("mini").addEventListener("click", () => { stopShow(); go(0); });
 

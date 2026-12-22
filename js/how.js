@@ -24,7 +24,9 @@
     // all of them: processor first, then the program, then the picture memory
     const kind = (g) => (nl.block[g] === "program" ? 1 : nl.block[g] === "picture" ? 2 : 0), ink = [[255, 210, 87], [255, 96, 120], [92, 176, 255]];
     const order = [[], [], []]; for (let g = nl.nPins; g < nl.a.length; g++) order[kind(g)].push(g);
-    const gates = order.flat(), glow = new Float32Array(gates.length), c = $("dots"), g2 = c.getContext("2d"), img = g2.createImageData(c.width, c.height);
+    const gates = order.flat(), glow = new Float32Array(gates.length), c = $("dots"), g2 = c.getContext("2d");
+    c.height = Math.ceil(gates.length / c.width); c.style.setProperty("--rows", c.height);      // room for every one
+    const img = g2.createImageData(c.width, c.height);
     function dots() {
       if (!box.open) return;
       for (let i = 0; i < gates.length; i++) {

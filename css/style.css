@@ -158,7 +158,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
 }
 
 #how .all { background: #14101c; color: var(--cream); }
-#dots { display: block; width: 100%; aspect-ratio: 13 / 10; image-rendering: pixelated; -webkit-mask: radial-gradient(circle closest-side, #000 72%, transparent 96%) 0 0 / calc(100% / 130) calc(100% / 100); }
+#dots { display: block; width: 100%; aspect-ratio: 130 / var(--rows, 100); image-rendering: pixelated; -webkit-mask: radial-gradient(circle closest-side, #000 72%, transparent 96%) 0 0 / calc(100% / 130) calc(100% / var(--rows, 100)); }
 #how ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 600; font-size: 15px; }
 #how li.cpu { color: #ffd257; } #how li.prog { color: #ff7d93; } #how li.pic { color: #7dc0ff; }
 #how .go { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
