@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <title>Nothing but NAND</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A working computer inside your browser, built from 12,989 tiny switches and playing a brick game. Zoom in until you can see the atoms, or break one switch and watch what happens.">
+<meta name="description" content="A working computer inside your browser, built from about 13,000 tiny switches. It plays Bricks and Snake. Zoom in until you can see the atoms, or break one switch and watch what happens.">
 <link rel="canonical" href="https://nand.sebthe.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffc21a">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nand.sebthe.dev/">
 <meta property="og:title" content="Nothing but NAND">
-<meta property="og:description" content="A working computer inside your browser, built from 12,989 tiny switches and playing a brick game. Zoom in until you can see the atoms, or break one switch and watch what happens.">
+<meta property="og:description" content="A working computer inside your browser, built from about 13,000 tiny switches. It plays Bricks and Snake. Zoom in until you can see the atoms, or break one switch and watch what happens.">
 <meta property="og:image" content="https://nand.sebthe.dev/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,7 +28,7 @@
   <canvas id="labels" aria-hidden="true"></canvas>
 
   <header id="intro">
-    <h1>Nothing but NAND</h1>
+    <h1 id="title">Nothing but NAND</h1>
     <p><span id="lead">This is a whole computer, running inside your browser. It is built from <strong id="count">12,989</strong> copies of one tiny switch, and this game is the program it runs.</span> <button id="how-open" type="button">How is that possible?</button></p>
   </header>
 
@@ -50,6 +50,7 @@
     </section>
     <div id="acts">
       <button id="dive" type="button" class="main">Take me inside</button>
+      <button id="swap" type="button">Play Snake</button>
       <button id="ride" type="button">Follow a signal</button>
       <button id="break" type="button">Break a gate</button>
       <button id="sound" type="button" aria-pressed="false" class="small">Sound off</button>
@@ -73,12 +74,12 @@
   <section class="what">
     <div>
       <h2 id="how-title">A computer inside your browser</h2>
-      <p>It really works, and the brick game is the program it is running right now.</p>
-      <p>In a normal browser game, the page's code moves the ball. Here the code only does one job: it turns tiny switches on and off. The switches are wired up as a computer, and that computer moves the ball.</p>
+      <p>It really works, and the <span data-say="game">brick game</span> is the program it is running right now.</p>
+      <p>In a normal browser game, the page's code moves the <span data-say="thing">ball</span>. Here the code only does one job: it turns tiny switches on and off. The switches are wired up as a computer, and that computer moves the <span data-say="thing">ball</span>.</p>
     </div>
     <figure>
       <div class="stack"><b class="game">The game</b><b class="code">Code in your browser</b><i>Normal game</i></div>
-      <div class="stack"><b class="game">The game</b><b class="prog">A program of 239 instructions</b><b class="cpu">A processor and memory</b><b class="gates">12,989 switches</b><b class="code">Code in your browser</b><i>This game</i></div>
+      <div class="stack"><b class="game">The game</b><b class="prog"><span>A program of <span data-say="words">239</span> instructions</span></b><b class="cpu">A processor and memory</b><b class="gates"><span><span data-say="gates">12,989</span> switches</span></b><b class="code">Code in your browser</b><i>This game</i></div>
     </figure>
   </section>
 
@@ -95,7 +96,7 @@
   </section>
 
   <section class="all">
-    <h3>And this is all 12,989, live</h3>
+    <h3>And this is all <span data-say="gates">12,989</span>, live</h3>
     <canvas id="dots" width="130" height="100" role="img" aria-label="One dot for each switch in the chip. Bright dots are on."></canvas>
     <p>One dot for each switch. Bright means on. They are playing the game while you read this.</p>
     <ul><li class="cpu">Processor and small memory</li><li class="prog">The program</li><li class="pic">Picture memory</li></ul>
@@ -103,9 +104,10 @@
 
   <section class="real">
     <div>
-      <h3>Want proof? Break one</h3>
-      <p>Jam a single switch and the computer starts getting things wrong. Nobody scripted what you will see.</p>
-      <p class="go"><button id="how-break" type="button" class="main">Break a gate</button> <button id="how-dive" type="button">Take me inside</button></p>
+      <h3>Want proof? Change the program</h3>
+      <p>Give the same processor another program and it plays <span data-say="other">Snake</span>. Only the program is new. The other <span data-say="same">10,222</span> switches are wired exactly as before.</p>
+      <p>Or jam a single switch and watch the computer get things wrong. Nobody scripted what you will see.</p>
+      <p class="go"><button id="how-swap" type="button" class="main">Play Snake</button> <button id="how-break" type="button">Break a gate</button> <button id="how-dive" type="button">Take me inside</button></p>
     </div>
     <div>
       <h3>What is made up?</h3>
@@ -119,6 +121,7 @@
 <script src="js/sim.js"></script>
 <script src="js/asm.js"></script>
 <script src="js/game.js"></script>
+<script src="js/snake.js"></script>
 <script src="js/layout.js"></script>
 <script src="js/machine.js"></script>
 <script src="js/camera.js"></script>

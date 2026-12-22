@@ -9,8 +9,9 @@
 
   async function start() {
     await paint();
-    const program = NN.assemble(NN.gameSource), info = NN.buildChip(program.words);
+    const game = NN.choose(/^\?snake\b/.test(location.search) ? "snake" : "bricks"), program = NN.assemble(NN[game.source]), info = NN.buildChip(program.words);
     $("count").textContent = num(info.gates);
+    $("swap").textContent = $("how-swap").textContent = `Play ${game === NN.games.snake ? "Bricks" : "Snake"}`;
     $("boottext").textContent = `Placing ${num(info.gates)} gates`;
     await paint();
     const L = NN.layout(info);
@@ -21,6 +22,9 @@
     try { S = new NN.Stage(view, info, L); } catch (e) { console.warn(e); return flatGame(M, info); }
     run(program, info, L, M, S);
   }
+
+  /** The other program. It is wired into the chip, so a new one means a new chip. */
+  NN.swap = () => { location.href = location.pathname + (NN.game === NN.games.snake ? "" : "?snake") + location.hash; };
 
   /** Without WebGL 2 there is no inside to show, but the chip still runs. */
   function flatGame(M, info) {
@@ -59,6 +63,10 @@
     /** Find the part of the window that the title and the buttons leave free. */
     function measure() {
       const top = $("intro").getBoundingClientRect().bottom, low = Math.min($("acts").getBoundingClientRect().top, $("say").offsetHeight ? $("say").getBoundingClientRect().top + 60 : 1e9);
+      if (H <= 480 && W >= 560) {              // on its side: the console goes between the two columns
+        const side = Math.max($("intro").getBoundingClientRect().right, W - $("acts").getBoundingClientRect().left) + 8, tall = clamp((W - 2 * side) / (1.62 * H), .3, .96);
+        room = { top: .5 - tall / 2, bottom: .5 + tall / 2 }; return;
+      }
       room = W < 720 ? { top: top / H, bottom: Math.max(top + 120, Math.min($("say").getBoundingClientRect().top, low)) / H } : { top: (top + 2) / H, bottom: Math.max(top + 160, $("acts").getBoundingClientRect().top + 14) / H };
     }
     const settle = () => { Object.assign(F.free, room); if (resting && !F.leg) Object.assign(cam, F.stop(0)); };
@@ -327,6 +335,7 @@
     $("ride").addEventListener("click", () => { if (show && show.kind === "ride") stopShow(); else ride(); });
     $("break").addEventListener("click", () => { if (sim.broken.size) { stopShow(); mend(); } else breakOne(); });
     $("restart").addEventListener("click", () => { still = 0; M.reset(); });
+    $("swap").addEventListener("click", NN.swap);
     NN.how(M, info, { still: () => { keys.clear(); thumbs.clear(); hands(); }, breakOne: () => breakOne(), dive: () => tour() });
     $("mini").addEventListener("click", () => { stopShow(); go(0); });
 
@@ -348,7 +357,7 @@
       }
       if (sim.broken.size && h > 1050 && !show) return { key: "mine" + sim.broken.size + (still > 260), t: sim.broken.size === 1 ? "One broken gate" : `${sim.broken.size} broken gates`, p: still > 260 ? "The game has stopped. Not every gate can be missed." : "And the game still runs, more or less." };
       if (note) return { key: "note" + note[0], t: note[0], p: note[1] };
-      if (outside()) return played ? { key: "playing", t: "", p: "" } : { key: "idle" + tourDone, t: tourDone ? "And that is one pixel" : "It is playing itself", p: matchMedia("(pointer: coarse)").matches ? "Press the red buttons to take over." : "Press ← and → or the red buttons to take over." };
+      if (outside()) return played ? { key: "playing", t: "", p: "" } : { key: "idle" + tourDone, t: tourDone ? "And that is one pixel" : "It is playing itself", p: matchMedia("(pointer: coarse)").matches ? `Press the red buttons ${NN.game.hint}.` : `Press ← and → or the red buttons ${NN.game.hint}.` };
       if (h > 4600) return { key: "board", t: NN.levels[1].title, p: NN.levels[1].text };
       if (h > 1050) return { key: "chip", t: NN.levels[2].title, p: NN.levels[2].text };
       if (h > 75) { const b = F.blockAt(cam.x, cam.y); return b ? { key: "block" + b, t: NN.blockNames[b][0], p: NN.blockNames[b][1] } : { key: "between", t: "Wires", p: "Five metres of metal in two layers. Bright wires carry a one, dark wires a zero." }; }

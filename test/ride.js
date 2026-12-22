@@ -1,6 +1,6 @@
 // The chain shown by "follow a signal" must be real: each gate listens to the one before it.
-for (const f of ["hdl", "chip", "sim", "asm", "game", "layout", "machine", "ride"]) require(`../js/${f}.js`);
-const NN = globalThis.NN, p = NN.assemble(NN.gameSource), info = NN.buildChip(p.words), L = NN.layout(info), M = new NN.Machine(info), R = new NN.Ride(M, L), nl = info.nl;
+for (const f of ["hdl", "chip", "sim", "asm", "game", "snake", "layout", "machine", "ride"]) require(`../js/${f}.js`);
+const NN = globalThis.NN, p = NN.assemble(process.argv[2] === "snake" ? NN.snakeSource : NN.gameSource), info = NN.buildChip(p.words), L = NN.layout(info), M = new NN.Machine(info), R = new NN.Ride(M, L), nl = info.nl;
 for (let i = 0; i < 9000; i++) M.sim.cycle();
 let shortest = 1e9, longest = 0, blocks = new Set();
 for (let k = 0; k < 12; k++) {

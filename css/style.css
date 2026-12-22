@@ -87,8 +87,11 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
 #say tr.now td { background: var(--lit); color: var(--ink); }
 #say tr.now td:first-child { border-radius: 5px 0 0 5px; } #say tr.now td:last-child { border-radius: 0 5px 5px 0; }
 
-#acts { display: grid; grid-template-columns: repeat(3, auto); gap: 8px; justify-content: end; justify-items: end; }
-#acts #sound { grid-column: 2; } #acts #restart { grid-column: 3; }
+#acts { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; justify-content: end; justify-items: end; }
+#acts #sound { grid-column: 3; } #acts #restart { grid-column: 4; }
+[data-place="inside"] #swap { display: none; }
+[data-place="inside"] #acts { grid-template-columns: repeat(3, auto); }
+[data-place="inside"] #acts #sound { grid-column: 2; } [data-place="inside"] #acts #restart { grid-column: 3; }
 #acts .small { background: none; padding: 0 10px; font-weight: 500; color: inherit; }
 [data-place="outside"] #acts .small { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 
@@ -166,6 +169,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   #how .what { gap: 26px; } #how figure { padding-top: 0; }
   #how h2 { padding-right: 92px; }
 }
+@media (max-width: 999px) { #acts button { font-size: 15px; padding: 0 12px; } }
 @media (max-width: 719px) {
   body { font-size: 16px; }
   #intro { grid-template-columns: 1fr; gap: 0; }
@@ -182,11 +186,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   #say th, #say td { padding: 5px 13px; text-align: center; }
   #say th { padding-left: 0; text-align: left; font-size: 14px; }
   #say tr.now td:first-child { border-radius: 5px 5px 0 0; } #say tr.now td:last-child { border-radius: 0 0 5px 5px; }
-  #acts { grid-template-columns: 1fr 1fr; justify-content: stretch; justify-items: stretch; }
-  #acts #sound, #acts #restart { grid-column: auto; }
+  #acts#acts { grid-template-columns: 1fr 1fr; justify-content: stretch; justify-items: stretch; }
+  #acts#acts #sound, #acts#acts #restart { grid-column: auto; }
   #acts button { padding: 0 8px; font-size: 15px; }
-  #acts .main { grid-column: 1 / -1; }
-  [data-place="inside"] #acts .main { grid-column: auto; order: 3; }
+  [data-place="inside"] #acts .main { order: 3; }
   [data-place="inside"] #restart { display: none; }
   #live { width: 118px; }
   #mini { padding: 7px; }
@@ -207,5 +210,22 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
 @media (max-height: 640px) and (min-width: 720px) {
   h1 { font-size: clamp(44px, 7vw, 92px); }
   #live { width: 140px; }
+}
+/* a phone on its side: words, console, buttons, next to each other */
+@media (max-height: 480px) and (min-width: 560px) {
+  [data-place="outside"] #intro { display: block; right: auto; width: 188px; }
+  h1#title#title { font-size: 46px; margin-bottom: 9px; }
+  #app[data-place="outside"] #intro p { display: block; font-size: 14px; line-height: 1.36; }
+  [data-place="outside"] #low { display: block; }
+  [data-place="outside"] #ruler, [data-place="outside"] #say:not(.card) { display: none; }
+  #app[data-place="outside"]:has(#say.card) #intro { visibility: hidden; }
+  [data-place="outside"] #say.card { width: 196px; padding: 11px 13px 12px; margin: 0; }
+  [data-place="outside"] #say.card #sayacts { display: grid; gap: 6px; }
+  [data-place="outside"] #acts#acts { position: absolute; right: 0; bottom: 0; width: 148px; grid-template-columns: 1fr; gap: 6px; justify-items: stretch; }
+  [data-place="outside"] #acts#acts #sound, [data-place="outside"] #acts#acts #restart { grid-column: auto; }
+  #saytext { font-size: 15px; line-height: 1.35; }
+  #live { width: 104px; } #clock { display: none; }
+  [data-place="inside"] #say { max-width: 21em; padding: 10px 14px 11px; }
+  [data-place="inside"] #restart { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

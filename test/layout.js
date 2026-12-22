@@ -1,9 +1,9 @@
 // Checks the finished geometry the way a chip maker would, without trusting the router:
 //   design rules: two different nets never touch or come too close on the same layer
 //   connectivity: following the drawn metal from every driver reaches exactly the pins the netlist says
-require("../js/hdl.js"); require("../js/chip.js"); require("../js/asm.js"); require("../js/game.js"); require("../js/layout.js");
+require("../js/hdl.js"); require("../js/chip.js"); require("../js/asm.js"); require("../js/game.js"); require("../js/snake.js"); require("../js/layout.js");
 const NN = globalThis.NN;
-const p = NN.assemble(NN.gameSource), info = NN.buildChip(p.words), nl = info.nl;
+const p = NN.assemble(process.argv[2] === "snake" ? NN.snakeSource : NN.gameSource), info = NN.buildChip(p.words), nl = info.nl;
 let t = performance.now();
 const L = NN.layout(info);
 console.log(`placed and routed in ${(performance.now() - t) | 0} ms: ${L.W} x ${L.H.toFixed(0)} tracks = ${(L.W * L.UM / 1000).toFixed(1)} x ${(L.H * L.UM / 1000).toFixed(1)} mm, ${L.segNet.length} wires, ${L.viaNet.length} vias, bus ${L.tracks} tracks`);

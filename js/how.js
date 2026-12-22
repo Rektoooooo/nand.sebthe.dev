@@ -7,6 +7,10 @@
   NN.how = function (M, info, act) {
     const $ = (id) => document.getElementById(id), box = $("how"), nl = info.nl, val = M.sim.val;
 
+    const say = { gates: nl.a.length - nl.nPins, words: info.word.length, same: 0, game: NN.game.name === "Snake" ? "snake game" : "brick game", other: NN.game.name === "Snake" ? "Bricks" : "Snake", thing: NN.game.name === "Snake" ? "snake" : "ball" };
+    for (let g = nl.nPins; g < nl.a.length; g++) if (nl.block[g] !== "program") say.same++;
+    for (const e of box.querySelectorAll("[data-say]")) { const v = say[e.dataset.say]; e.textContent = typeof v === "number" ? v.toLocaleString("en") : v; }
+
     // one switch, by hand
     const a = $("try-a"), b = $("try-b"), on = (x) => x.getAttribute("aria-pressed") === "true";
     const show = () => {
@@ -34,7 +38,8 @@
     $("how-open").addEventListener("click", () => { if (act) act.still(); box.showModal(); box.scrollTop = 0; dots(); });
     $("how-close").addEventListener("click", () => box.close());
     box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
-    if (!act) { $("how-break").parentNode.hidden = true; return; }
+    $("how-swap").addEventListener("click", NN.swap);
+    if (!act) { $("how-break").hidden = $("how-dive").hidden = true; return; }
     $("how-break").addEventListener("click", () => { box.close(); act.breakOne(); });
     $("how-dive").addEventListener("click", () => { box.close(); act.dive(); });
   };

@@ -117,7 +117,7 @@ vec2 map(vec3 p) {
   return r;
 }
 vec3 norm(vec3 p) { vec2 e = vec2(.02, -.02); return normalize(e.xyy * map(p + e.xyy).x + e.yyx * map(p + e.yyx).x + e.yxy * map(p + e.yxy).x + e.xxx * map(p + e.xxx).x); }
-vec3 film(float row) { return row < 3. || row >= 15. ? vec3(.62, .88, 1.) : row < 6. ? vec3(1., .30, .17) : row < 9. ? vec3(1., .56, .12) : row < 12. ? vec3(.98, .88, .28) : vec3(.38, .92, .55); }
+vec3 film(float row) { return FILM; }
 void main() {
   vec3 rd = normalize(u_back * vec3((v_u.x - u_lens.z) * u_lens.x, (v_u.y - u_lens.w) * u_lens.y, -1.)), ro = u_ro;
   vec3 a = (vec3(-77.5, -44.5, -6.5) - ro) / rd, b = (vec3(77.5, 44.5, 13.) - ro) / rd, lo = min(a, b), hi = max(a, b);
@@ -362,7 +362,7 @@ void main() {
       const gl = (this.gl = gpu.gl);
       this.gpu = gpu; this.L = L;
       this.meshP = gpu.program(MESH_VS, MESH_FS); this.boardP = gpu.program(BOARD_VS, BOARD_FS);
-      this.shellP = gpu.program(FULL_VS, SHELL_FS); this.atomP = gpu.program(FULL_VS, ATOM_FS);
+      this.shellP = gpu.program(FULL_VS, SHELL_FS.replace("FILM", NN.game.film)); this.atomP = gpu.program(FULL_VS, ATOM_FS);
       const m = buildMeshes(L);
       const up = (x) => { const b = gpu.buffer(new Float32Array(x.v)); return { n: x.count, v: gpu.vao([[0, b, 3, "f", 40, 0], [1, b, 3, "f", 40, 12], [2, b, 4, "f", 40, 24]]) }; };
       this.board = up(m.board); this.wires = up(m.wires);

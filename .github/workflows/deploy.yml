@@ -25,9 +25,15 @@ jobs:
         with:
           node-version: 22
       - run: node test/ref-emulator.test.js
-      - run: node test/game-on-chip.js 5000
-      - run: node test/layout.js
-      - run: node test/ride.js
+      - run: node test/same-chip.js
+      - run: node test/snake.js 300000 auto
+      - run: node test/snake.js 200000 mixed
+      - run: node test/game-on-chip.js 5000 bricks
+      - run: node test/game-on-chip.js 5000 snake
+      - run: node test/layout.js bricks
+      - run: node test/layout.js snake
+      - run: node test/ride.js bricks
+      - run: node test/ride.js snake
       - run: mkdir dist && cp -R index.html favicon.svg preview.jpg CNAME css js dist/
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -217,10 +217,6 @@ void main() {
     return new Float32Array(v);
   })();
 
-  const STRIPE = [[1, .33, .20], [1, .60, .16], [.96, .86, .30], [.42, .86, .52]];
-  /** The film stuck on the screen glass: tint of a picture row. */
-  NN.tint = (y) => (y >= 3 && y < 15 ? STRIPE[Math.floor((y - 3) / 3)] : [.72, .93, 1]);
-
   class ChipView {
     constructor(gpu, info, L) {
       const gl = (this.gl = gpu.gl);
