@@ -76,17 +76,17 @@
 
     /** What twin.js measured, in words. r is a finished comparison; v is where the gate is stuck. */
     effect(r, v) {
-      const HZ = NN.Machine.HZ, late = r.beats - 1.5 * HZ, some = (n, what) => `${n.toLocaleString("en")} ${what}${n === 1 ? "" : "s"}`;
-      if (r.movedA < late) return "The game had already stopped before this one broke, so there is nothing to compare. Repair the chip and try again.";
-      if (!r.wrong) return `Nothing changes. This gate should be ${v ? "on" : "off"} here anyway, so nobody notices.`;
-      const share = r.wrong / r.beats, often = share > .995 ? "all the time" : share > .6 ? "most of the time" : share > .4 ? "about half the time" : `in 1 of ${Math.round(1 / share).toLocaleString("en")} clock beats`;
+      const HZ = NN.Machine.HZ, late = r.beats - 1.5 * HZ, sure = r.beats >= 2 * HZ, some = (n, what) => `${n.toLocaleString("en")} ${what}${n === 1 ? "" : "s"}`;
+      if (sure && r.movedA < late) return "The game had already stopped before this one broke, so there is nothing to compare. Repair the chip and try again.";
+      if (!r.wrong && !r.differ && r.astray < 0) return `Nothing changes. For these ${Math.round(r.beats / HZ)} seconds the gate should be ${v ? "on" : "off"} anyway, so nobody notices.`;
+      const share = r.wrong / r.beats, often = !share ? "for a moment" : share > .995 ? "all the time" : share > .6 ? "most of the time" : share > .4 ? "about half the time" : `in 1 of ${Math.round(1 / share).toLocaleString("en")} clock beats`;
       if (r.astray < 0) {
         if (!r.most) return r.spread ? `It is wrong ${often} and pulls up to ${some(r.spread, "other gate")} along. None of that reaches the program or the picture, so the game goes on.` : `It is wrong ${often}, but never when it matters. No other gate goes wrong, so the game goes on.`;
         return r.most === 1 && !r.wander ? `One pixel goes wrong: column ${(r.pixel % 32) + 1}, row ${(r.pixel >> 5) + 1}. The program doesn't notice and the game goes on.` : `Up to ${some(r.most, "pixel")} at a time ${r.most === 1 ? "goes" : "go"} wrong on the screen. The program doesn't notice and the game goes on.`;
       }
       const when = r.astray < HZ / 10 ? some(r.astray, "clock beat") : `${(r.astray / HZ).toFixed(1)} seconds`;
-      const then = r.moved < late ? (r.lit ? "Then the picture freezes." : "Then the screen goes dark.") : r.restarts > 1 ? "The game keeps starting over." : r.lit > 2 * r.litA ? "The screen fills up with junk." : "The game goes on, but not the way it should.";
-      return `After ${when} the program takes a wrong turn, to instruction ${r.address} instead of ${r.should}. By then ${some(r.spread, "other gate")} ${r.spread === 1 ? "is" : "are"} wrong too. ${then}`;
+      const then = !sure ? "" : r.moved < late ? (r.lit ? "Then the picture freezes." : "Then the screen goes dark.") : r.restarts > 1 ? "The game keeps starting over." : r.lit > 2 * r.litA ? "The screen fills up with junk." : "The game goes on, but not the way it should.";
+      return `After ${when} the program takes a wrong turn, to instruction ${r.address} instead of ${r.should}. By then ${some(r.spread, "other gate")} ${r.spread === 1 ? "is" : "are"} wrong too. ${then}`.trim();
     }
   };
 })(typeof window !== "undefined" ? window : globalThis);

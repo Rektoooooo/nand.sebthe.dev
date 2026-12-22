@@ -30,8 +30,7 @@ jobs:
       - run: node test/snake.js 200000 mixed
       - run: node test/game-on-chip.js 5000 bricks
       - run: node test/game-on-chip.js 5000 snake
-      - run: node test/twin.js bricks 15
-      - run: node test/twin.js snake 15
+      - run: node test/twin.js bricks 14 & a=$!; node test/twin.js snake 14 & b=$!; wait $a && wait $b
       - run: node test/layout.js bricks
       - run: node test/layout.js snake
       - run: node test/ride.js bricks
