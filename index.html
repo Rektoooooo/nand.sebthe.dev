@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <title>Nothing but NAND</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A handheld game you can zoom into, down to the atoms of its chip. All of it runs on one kind of part: the NAND gate.">
+<meta name="description" content="A working computer inside your browser, built from 12,989 tiny switches and playing a brick game. Zoom in until you can see the atoms, or break one switch and watch what happens.">
 <link rel="canonical" href="https://nand.sebthe.dev/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffc21a">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nand.sebthe.dev/">
 <meta property="og:title" content="Nothing but NAND">
-<meta property="og:description" content="A handheld game you can zoom into, down to the atoms of its chip. All of it runs on one kind of part: the NAND gate.">
+<meta property="og:description" content="A working computer inside your browser, built from 12,989 tiny switches and playing a brick game. Zoom in until you can see the atoms, or break one switch and watch what happens.">
 <meta property="og:image" content="https://nand.sebthe.dev/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,7 +29,7 @@
 
   <header id="intro">
     <h1>Nothing but NAND</h1>
-    <p>This game runs on a chip made of <strong id="count">12,989</strong> copies of one simple part, the NAND gate. Every one of them is being simulated right now. <strong>Zoom in and watch them work.</strong></p>
+    <p><span id="lead">This is a whole computer, running inside your browser. It is built from <strong id="count">12,989</strong> copies of one tiny switch, and this game is the program it runs.</span> <button id="how-open" type="button">How is that possible?</button></p>
   </header>
 
   <aside id="live" aria-label="The game, live">
@@ -67,6 +67,53 @@
   <div id="boot" role="status"><p id="boottext">Wiring up the gates</p></div>
 </main>
 
+<dialog id="how" aria-labelledby="how-title">
+  <button id="how-close" type="button">Close</button>
+
+  <section class="what">
+    <div>
+      <h2 id="how-title">A computer inside your browser</h2>
+      <p>It really works, and the brick game is the program it is running right now.</p>
+      <p>In a normal browser game, the page's code moves the ball. Here the code only does one job: it turns tiny switches on and off. The switches are wired up as a computer, and that computer moves the ball.</p>
+    </div>
+    <figure>
+      <div class="stack"><b class="game">The game</b><b class="code">Code in your browser</b><i>Normal game</i></div>
+      <div class="stack"><b class="game">The game</b><b class="prog">A program of 239 instructions</b><b class="cpu">A processor and memory</b><b class="gates">12,989 switches</b><b class="code">Code in your browser</b><i>This game</i></div>
+    </figure>
+  </section>
+
+  <section class="one">
+    <h3>It is all this one switch</h3>
+    <div id="try">
+      <button id="try-a" type="button" aria-pressed="false">A</button>
+      <button id="try-b" type="button" aria-pressed="false">B</button>
+      <svg viewBox="0 0 240 148" aria-hidden="true"><path class="a" d="M0 32H40V52H78"/><path class="b" d="M0 116H40V96H78"/><path class="out" d="M170 74H206"/><path class="body" d="M78 28h36a46 46 0 0 1 0 92H78z"/><circle class="dot" cx="167" cy="74" r="7"/><circle class="lamp" cx="220" cy="74" r="17"/></svg>
+    </div>
+    <p id="try-says" aria-live="polite">Both are off, so the light is on.</p>
+    <p>It is called a NAND gate. Two inputs, one light. The light goes off only when both inputs are on. Press A and B to try it.</p>
+    <p>Wire up four and they can remember a one or a zero. Wire up nine and they can do one step of an addition. Keep going and you get a computer.</p>
+  </section>
+
+  <section class="all">
+    <h3>And this is all 12,989, live</h3>
+    <canvas id="dots" width="130" height="100" role="img" aria-label="One dot for each switch in the chip. Bright dots are on."></canvas>
+    <p>One dot for each switch. Bright means on. They are playing the game while you read this.</p>
+    <ul><li class="cpu">Processor and small memory</li><li class="prog">The program</li><li class="pic">Picture memory</li></ul>
+  </section>
+
+  <section class="real">
+    <div>
+      <h3>Want proof? Break one</h3>
+      <p>Jam a single switch and the computer starts getting things wrong. Nobody scripted what you will see.</p>
+      <p class="go"><button id="how-break" type="button" class="main">Break a gate</button> <button id="how-dive" type="button">Take me inside</button></p>
+    </div>
+    <div>
+      <h3>What is made up?</h3>
+      <p>The processor was designed for this page, so it is not a copy of a real chip. But a real one can be built the same way, from NAND gates alone. The clock, the buttons, the screen and the speaker are outside the chip. The atoms at the bottom of the zoom are an illustration.</p>
+    </div>
+  </section>
+</dialog>
+
 <script src="js/hdl.js"></script>
 <script src="js/chip.js"></script>
 <script src="js/sim.js"></script>
@@ -83,6 +130,7 @@
 <script src="js/labels.js"></script>
 <script src="js/ride.js"></script>
 <script src="js/flight.js"></script>
+<script src="js/how.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

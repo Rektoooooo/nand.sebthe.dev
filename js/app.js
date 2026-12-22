@@ -18,16 +18,17 @@
     await paint();
     const M = new NN.Machine(info);
     let S;
-    try { S = new NN.Stage(view, info, L); } catch (e) { console.warn(e); return flatGame(M); }
+    try { S = new NN.Stage(view, info, L); } catch (e) { console.warn(e); return flatGame(M, info); }
     run(program, info, L, M, S);
   }
 
   /** Without WebGL 2 there is no inside to show, but the chip still runs. */
-  function flatGame(M) {
+  function flatGame(M, info) {
     app.dataset.ready = "flat"; app.dataset.place = "outside";
-    $("intro").querySelector("p").textContent = "This browser can't draw the inside of the chip, because WebGL 2 is missing or switched off. The game still runs, one gate at a time. Play it with the left and right arrow keys.";
+    $("lead").textContent = "This browser can't draw the inside of the chip, because WebGL 2 is missing or switched off. The game still runs, one gate at a time. Play it with the left and right arrow keys.";
     const g = $("screen").getContext("2d"), img = g.createImageData(32, 32); let last = performance.now();
-    const key = (v) => (e) => { if (e.key === "ArrowLeft") M.left = v; else if (e.key === "ArrowRight") M.right = v; else return; e.preventDefault(); };
+    NN.how(M, info);
+    const key = (v) => (e) => { if (v && $("how").open) return; if (e.key === "ArrowLeft") M.left = v; else if (e.key === "ArrowRight") M.right = v; else return; e.preventDefault(); };
     addEventListener("keydown", key(1)); addEventListener("keyup", key(0));
     (function tick() { const t = performance.now(); M.run(Math.min(.05, (t - last) / 1000), 0, true, 12); last = t; mini(g, img, M.glow); requestAnimationFrame(tick); })();
   }
@@ -216,6 +217,7 @@
     }
 
     addEventListener("keydown", (e) => {
+      if ($("how").open) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key, slide = e.target && e.target.type === "range";
       if (!slide && (k === "ArrowLeft" || k === "a" || k === "A")) { keys.add("l"); e.preventDefault(); return hands(); }
@@ -325,6 +327,7 @@
     $("ride").addEventListener("click", () => { if (show && show.kind === "ride") stopShow(); else ride(); });
     $("break").addEventListener("click", () => { if (sim.broken.size) { stopShow(); mend(); } else breakOne(); });
     $("restart").addEventListener("click", () => { still = 0; M.reset(); });
+    NN.how(M, info, { still: () => { keys.clear(); thumbs.clear(); hands(); }, breakOne: () => breakOne(), dive: () => tour() });
     $("mini").addEventListener("click", () => { stopShow(); go(0); });
 
     // ---- the words ------------------------------------------------------------------------------
