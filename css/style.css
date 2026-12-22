@@ -178,6 +178,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   h1 { font-size: clamp(52px, 17.5vw, 104px); }
   #low { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   #say { max-width: none; justify-self: stretch; }
+  [data-place="outside"] #say { min-height: 53px; }      /* so the console stays put when the words go */
   #saytext { font-size: 16px; }
   [data-place="inside"] #say { padding: 12px 14px 13px; }
   /* the truth table lies on its side, so that the gate stays in view */

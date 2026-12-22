@@ -118,17 +118,31 @@
 
     const keys = new Set(), thumbs = new Map();
     let played = false;
+    // The program only looks at its buttons now and then, and a finger can be quicker than that. So
+    // a press stays down, and a gap stays open, until the program has seen it: Snake keeps a note
+    // of the buttons in its scratch memory. Bricks looks every frame. Time is the chip's own time.
+    const buttons = { left: { bit: 1, on: false, since: 0, next: [] }, right: { bit: 2, on: false, since: 0, next: [] } };
+    function pass() {
+      const HZ = NN.Machine.HZ, now = sim.half >> 1, note = NN.game.note === undefined ? null : M.byte(info.work[NN.game.note]);
+      for (const side in buttons) {
+        const b = buttons[side], held = now - b.since, seen = note === null ? held > HZ / 50 : !!(note & b.bit) === b.on;
+        if (b.next.length && (seen || held > HZ * .4 || held < 0)) { b.on = b.next.shift(); b.since = now; }
+        M[side] = b.on ? 1 : 0;
+      }
+    }
     function hands() {
       const l = keys.has("l") || [...thumbs.values()].includes("l"), r = keys.has("r") || [...thumbs.values()].includes("r");
-      M.left = l ? 1 : 0; M.right = r ? 1 : 0;
+      for (const [b, on] of [[buttons.left, l], [buttons.right, r]]) if ((b.next.length ? b.next.at(-1) : b.on) !== on) { b.next.push(on); if (b.next.length > 4) b.next.splice(0, 2); }
+      pass();
       if ((l || r) && !played) { played = true; if (!asked) setSound(true); }
     }
     /** What part of the console is under a window point? */
-    function part(x, y) {
+    function part(x, y, thumb) {
       if (!outside()) return null;
       const p = cam.pick(scaled(x), scaled(y), 10.5 * MM); if (!p) return null;
       const X = (p[0] - L.W / 2) / MM, Y = (p[1] - L.H / 2) / MM;
-      if (Math.hypot(X + 53.5, Y) < 13) return "l"; if (Math.hypot(X - 53.5, Y) < 13) return "r";
+      const near = thumb ? 22 : 13;            // a thumb covers the button it is looking for
+      if (Math.hypot(X + 53.5, Y) < near) return "l"; if (Math.hypot(X - 53.5, Y) < near) return "r";
       if (Math.abs(X) < 30 && Math.abs(Y) < 30) return "screen";
       return Math.abs(X) < 76 && Math.abs(Y) < 43 ? "body" : null;
     }
@@ -159,10 +173,10 @@
     view.addEventListener("pointerdown", (e) => {
       const [x, y] = spot(e); mouse = [x, y];
       if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-      const b = down.size ? null : part(x, y);
+      const thumb = e.pointerType === "touch", b = down.size ? null : part(x, y, thumb);
       try { view.setPointerCapture(e.pointerId); } catch (_) {}
       if (b === "l" || b === "r") { thumbs.set(e.pointerId, b); hands(); return; }
-      if (thumbs.size) { const c = part(x, y); if (c === "l" || c === "r") { thumbs.set(e.pointerId, c); hands(); return; } }
+      if (thumbs.size) { const c = part(x, y, thumb); if (c === "l" || c === "r") { thumbs.set(e.pointerId, c); hands(); return; } }
       stopShow(); if (!show) F.halt();
       down.set(e.pointerId, { x, y, x0: x, y0: y, turn: e.button === 2 || e.shiftKey });
       moved = 0; twin = null; grab = ground(x, y);
@@ -434,6 +448,7 @@
       const was = speed; speed = forced !== null ? forced : auto ? pace(cam.e) : hand;
       const full = speed > FULL * .8;
       if (!full && was > FULL * .8) M.frac = 0;
+      pass();
       M.run(dt, speed, full, 9);
       if (full && sim.broken.size && !(frame % 6)) { let x = 7; for (let i = 0; i < 1024; i++) x = (Math.imul(x, 31) + sim.val[M.bits[i]]) | 0; if (x === hashOld) still += 6; else still = 0; hashOld = x; }
       beep();

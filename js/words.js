@@ -47,7 +47,7 @@
       ],
     },
     snake: {
-      name: "Snake", source: "snakeSource", hint: "to turn the snake",
+      name: "Snake", source: "snakeSource", hint: "to turn the snake", note: 10,       // note: where it keeps the buttons it saw last
       scratch: "Sixteen bytes: where the head and the tail are, where the food is, who is playing. The rest of the snake is remembered by the picture.",
       tint: () => [.66, 1, .46],
       film: "vec3(.55, 1., .34)",
