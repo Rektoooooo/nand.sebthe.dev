@@ -38,9 +38,9 @@
       film: "row < 3. || row >= 15. ? vec3(.62, .88, 1.) : row < 6. ? vec3(1., .30, .17) : row < 9. ? vec3(1., .56, .12) : row < 12. ? vec3(.98, .88, .28) : vec3(.38, .92, .55)",
       faults: [
         { net: "store data bit 4", v: 1, title: "A data line, jammed on", text: "Whatever the chip draws, it now draws this column too. Watch the ball burn a line down the screen." },
-        { net: "memory address bit 5", v: 0, title: "An address line, jammed off", text: "The chip can only reach half of the rows. The paddle floats in mid-air, eight rows too high." },
+        { net: "memory address bit 5", v: 0, title: "An address line, jammed off", text: "The chip can only reach half of the rows. The paddle is drawn in mid-air, eight rows too high, and its old picture stays behind at the bottom." },
         { net: "store data bit 1", v: 0, fresh: true, title: "A data line, jammed off", text: "One column in every eight can no longer be lit, and the ball gets lost in the gaps." },
-        { net: "picture row 30", v: 1, title: "A memory row that never lets go", text: "The paddle's row listens to everything, so every drawing lands there as well." },
+        { net: "picture row 30", v: 1, fresh: true, title: "A memory row that never lets go", text: "The paddle's row joins in whenever the chip reads or writes any other row. They get mixed up until the picture falls apart." },
         { net: "memory address bit 4", v: 0, fresh: true, title: "Another address line, jammed off", text: "Every second group of four rows is drawn on top of the one above it." },
         { net: "store data bit 3", v: 0, title: "One missing bit", text: "The game loses its place whenever it needs an eight. The ball leaves pieces of itself behind." },
         { net: "memory address bit 3", v: 1, title: "An address line, jammed on", text: "Two rows in every four are out of reach. The ball hops over them." },

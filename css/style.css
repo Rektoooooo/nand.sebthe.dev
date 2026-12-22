@@ -1,5 +1,5 @@
 :root {
-  --ground: #fdc117;
+  --ground: #f5c117;
   --ink: #1b1a1c;
   --red: #d03a22;
   --cream: #fbf6ea;
@@ -12,6 +12,7 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; background: var(--ground); }
+html:has([data-place="inside"]), html:has([data-place="inside"]) body { background: #0c0a13; }      /* a phone shows it behind its own bars */
 body { font: 400 16px/1.45 var(--text); color: var(--ink); overflow: hidden; -webkit-font-smoothing: antialiased; }
 #app { position: relative; height: 100%; overflow: hidden; }
 #view, #labels { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -36,6 +37,7 @@ h1 { font: 800 clamp(54px, 9.4vw, 138px)/.74 var(--display); letter-spacing: -.0
 #intro strong { font-weight: 700; }
 #how-open { pointer-events: auto; display: inline; min-height: 0; padding: 12px 0; margin: -12px 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 #how-open:hover { color: #7c1c0c; }
+#how-open:focus-visible { outline: 0; color: var(--ground); text-decoration: none; background: linear-gradient(var(--ink), var(--ink)) center / 100% 1.6em no-repeat; box-shadow: none; }
 [data-place="inside"] #intro { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
 
 /* the live picture and the clock */
@@ -102,6 +104,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
 [data-place="inside"] #swap { display: none; }
 [data-place="inside"] #acts { grid-template-columns: repeat(3, auto); }
 [data-place="inside"] #acts #sound { grid-column: 2; } [data-place="inside"] #acts #restart { grid-column: 3; }
+@media (min-width: 1160px) { [data-place="inside"] #acts#acts { grid-template-columns: repeat(5, auto); } [data-place="inside"] #acts#acts #sound, [data-place="inside"] #acts#acts #restart { grid-column: auto; } }      /* in one row, below the picture memory */
 #acts .small { background: none; padding: 0 10px; font-weight: 500; color: inherit; }
 [data-place="outside"] #acts .small { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
 
@@ -110,9 +113,12 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
 #track { position: relative; padding: 0 0 26px; --rail: rgba(27, 26, 28, .5); --knob: var(--red); }
 [data-place="inside"] #track { --rail: rgba(251, 246, 234, .5); --knob: var(--lit); }
 #depth { position: relative; z-index: 1; }
+#depth:focus-visible { outline: 0; }      /* the ring goes around the knob: around the rail it would cross the words */
+#depth:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
+#depth:focus-visible::-moz-range-thumb { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
 #track::before { content: ""; position: absolute; left: 7px; right: 7px; top: 15px; height: 14px; pointer-events: none;
   background: repeating-linear-gradient(90deg, var(--rail) 0 1.5px, transparent 1.5px calc((100% - 1.5px) / 30)); }
-#stops button { position: absolute; bottom: -6px; left: calc(7px + (100% - 14px) * var(--at)); transform: translateX(-50%); background: none; color: inherit; font: 500 14px/1 var(--text); padding: 0 8px; min-height: 40px; opacity: .8; }
+#stops button { position: absolute; bottom: -6px; left: calc(7px + (100% - 14px) * var(--at)); transform: translateX(-50%); background: none; color: inherit; font: 500 14px/1 var(--text); padding: 0 8px; min-height: 44px; opacity: .8; }
 #stops button:first-child { transform: none; margin-left: -15px; } #stops button:last-child { transform: translateX(-100%); margin-left: 15px; }
 #stops button:hover { opacity: 1; }
 #stops button[aria-current] { opacity: 1; font-weight: 700; }
@@ -185,7 +191,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   #intro { grid-template-columns: 1fr; gap: 0; }
   #intro h1 { margin-bottom: .2em; }
   #app:has(#say.card) #intro p { display: none; }
-  h1 { font-size: clamp(52px, 17.5vw, 104px); }
+  h1 { font-size: clamp(52px, 17.5vw, 104px); line-height: .94; }      /* two lines: the g must not touch the N */
   #low { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   #say { max-width: none; justify-self: stretch; }
   [data-place="outside"] #say { min-height: 53px; }      /* so the console stays put when the words go */
@@ -224,8 +230,19 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   h1 { font-size: clamp(44px, 7vw, 92px); }
   #live { width: 140px; }
 }
-/* a small phone: the answer needs the place of the speed control */
-@media (max-width: 719px) and (max-height: 740px) { [data-place="inside"]:has(.finding) #clock { visibility: hidden; } }
+/* a very small phone: the title on one line, so that the console has room */
+@media (max-width: 719px) and (max-height: 640px) { h1 { font-size: min(15.4vw, 58px); line-height: .8; max-width: none; white-space: nowrap; } }
+/* a small phone: the speed control goes next to the live screen, because the card below needs the place */
+@media (max-width: 719px) and (max-height: 740px) {
+  #live { width: auto; display: flex; flex-direction: row-reverse; align-items: flex-start; gap: 8px; }
+  #mini { width: 112px; flex: none; } #clock { width: 148px; }
+  [data-ready="flat"] #mini { width: 100%; }
+}
+@media (max-width: 719px) and (max-height: 640px) {
+  #mini { width: 94px; padding: 6px; }
+  [data-place="inside"] #say { padding: 10px 13px 11px; }
+  #saytext, .finding p:last-child { font-size: 15px; line-height: 1.34; }
+}
 /* a phone on its side: words, console, buttons, next to each other */
 @media (max-height: 480px) and (min-width: 560px) {
   [data-place="outside"] #say.card .finding p:last-child { min-height: 0; line-height: 1.32; }
@@ -236,7 +253,7 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 26px; border-radius
   .finding .state { margin-top: 4px; }
   #say:has(.finding) #sayacts { margin-top: 8px; }
   [data-place="outside"] #intro { display: block; right: auto; width: 188px; }
-  h1#title#title { font-size: 46px; margin-bottom: 9px; }
+  h1#title#title { font-size: 46px; line-height: .92; margin-bottom: 9px; }
   #app[data-place="outside"] #intro p { display: block; font-size: 14px; line-height: 1.36; }
   [data-place="outside"] #low { display: block; }
   [data-place="outside"] #ruler, [data-place="outside"] #say:not(.card) { display: none; }

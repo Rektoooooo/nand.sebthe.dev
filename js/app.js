@@ -51,7 +51,7 @@
 
     // ---- the window ------------------------------------------------------------------------
 
-    let W = 1, H = 1, regime = 0, room = { top: 0, bottom: 1 }, resting = true;
+    let W = 1, H = 1, regime = 0, room = { top: 0, bottom: 1 };
     const quality = [1, 1, .85];
     function resize() {
       W = Math.max(1, app.clientWidth); H = Math.max(1, app.clientHeight);
@@ -71,10 +71,10 @@
       }
       room = W < 720 ? { top: top / H, bottom: Math.max(top + 120, Math.min($("say").getBoundingClientRect().top, low)) / H } : { top: (top + 2) / H, bottom: Math.max(top + 160, $("acts").getBoundingClientRect().top + 14) / H };
     }
-    const settle = () => { Object.assign(F.free, room); if (resting && !F.leg) Object.assign(cam, F.stop(0)); };
+    const settle = () => { Object.assign(F.free, room); if (F.atRest && !F.leg) Object.assign(cam, F.stop(0)); };
     new ResizeObserver(() => { resize(); measure(); settle(); }).observe(app);
 
-    const outside = () => cam.e > 74 * MM;
+    const outside = () => cam.e > 108 * MM;      // from here on the front of the console opens
     // labels share the camera but not its resolution
     const lcam = new NN.Camera();
     const scaled = (px) => (px * view.width) / W;
@@ -105,7 +105,7 @@
       if (on && !ac) {
         try { ac = new (window.AudioContext || window.webkitAudioContext)(); osc = ac.createOscillator(); osc.type = "square"; vol = ac.createGain(); vol.gain.value = 0; osc.connect(vol).connect(ac.destination); osc.start(); } catch (e) { soundOn = false; }
       }
-      wake();
+      if (on) wake(); else if (ac) setTimeout(() => { if (!soundOn) ac.suspend().catch(() => {}); }, 80);      // and the phone sees that it is quiet
       $("sound").setAttribute("aria-pressed", soundOn); $("sound").textContent = soundOn ? "Sound on" : "Sound off";
     }
     $("sound").addEventListener("click", () => { asked = true; setSound(!soundOn); });
@@ -118,7 +118,7 @@
 
     // ---- playing -----------------------------------------------------------------------------
 
-    const keys = new Set(), thumbs = new Map();
+    const keys = new Set(), thumbs = new Map(), SIDE = { arrowleft: "l", a: "l", arrowright: "r", d: "r" };
     let played = false;
     // The program only looks at its buttons now and then, and a finger can be quicker than that. So
     // a press stays down, and a gap stays open, until the program has seen it: Snake keeps a note
@@ -133,14 +133,14 @@
       }
     }
     function hands() {
-      const l = keys.has("l") || [...thumbs.values()].includes("l"), r = keys.has("r") || [...thumbs.values()].includes("r");
+      const down = [...keys].map((k) => SIDE[k]).concat(...thumbs.values()), l = down.includes("l"), r = down.includes("r");
       for (const [b, on] of [[buttons.left, l], [buttons.right, r]]) if ((b.next.length ? b.next.at(-1) : b.on) !== on) { b.next.push(on); if (b.next.length > 4) b.next.splice(0, 2); }
       pass();
       if ((l || r) && !played) { played = true; if (!asked) setSound(true); }
     }
     /** What part of the console is under a window point? */
     function part(x, y, thumb) {
-      if (!outside()) return null;
+      if (cam.e < 74 * MM) return null;
       const p = cam.pick(scaled(x), scaled(y), 10.5 * MM); if (!p) return null;
       const X = (p[0] - L.W / 2) / MM, Y = (p[1] - L.H / 2) / MM;
       const near = thumb ? 22 : 13;            // a thumb covers the button it is looking for
@@ -185,12 +185,13 @@
     });
     view.addEventListener("pointermove", (e) => {
       const [x, y] = spot(e); if (e.pointerType === "mouse") mouse = [x, y];
+      if (thumbs.has(e.pointerId)) { const b = part(x, y, e.pointerType === "touch"); if ((b === "l" || b === "r") && b !== thumbs.get(e.pointerId)) { thumbs.set(e.pointerId, b); hands(); } return; }      // a thumb may slide from one to the other
       const p = down.get(e.pointerId);
       if (!p) { if (e.pointerType === "mouse" && !thumbs.size) aim(x, y); return; }
       const dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; moved = Math.max(moved, Math.hypot(x - p.x0, y - p.y0));
       if (down.size === 2) {
         const [a, b] = [...down.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = [(a.x + b.x) / 2, (a.y + b.y) / 2];
-        if (twin && !show) { const q = ground(...twin.m); if (q) { F.zoomAbout(q[0], q[1], twin.d / Math.max(20, d)); resting = false; } const u = ground(...twin.m), v = ground(...m); if (u && v && !outside()) F.pan(u[0] - v[0], u[1] - v[1]); F.squeeze = twin.d > d ? 0 : 1; }
+        if (twin && !show) { const q = ground(...twin.m); if (q) { F.zoomAbout(q[0], q[1], twin.d / Math.max(20, d)); } const u = ground(...twin.m), v = ground(...m); if (u && v && !outside()) F.pan(u[0] - v[0], u[1] - v[1]); F.squeeze = twin.d > d ? 0 : 1; }
         twin = { d: Math.max(20, d), m }; moved = 99; return;
       }
       if (down.size > 2 || show) return;
@@ -244,14 +245,13 @@
       if ($("how").open) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key, slide = e.target && e.target.type === "range";
-      if (!slide && (k === "ArrowLeft" || k === "a" || k === "A")) { keys.add("l"); e.preventDefault(); return hands(); }
-      if (!slide && (k === "ArrowRight" || k === "d" || k === "D")) { keys.add("r"); e.preventDefault(); return hands(); }
+      if (!slide && SIDE[k.toLowerCase()]) { keys.add(k.toLowerCase()); e.preventDefault(); return hands(); }
       const mid = [view.width / 2, view.height / 2];
       if (k === "+" || k === "=" || (!slide && k === "ArrowUp")) { stopShow(); F.zoom(-.55, ...mid); e.preventDefault(); }
       else if (k === "-" || k === "_" || (!slide && k === "ArrowDown")) { stopShow(); F.zoom(.55, ...mid); e.preventDefault(); }
-      else if (k === "Escape") { if (show) stopShow(); else if (pick >= 0) choose(-1); else if (!outside()) go(0); }
+      else if (k === "Escape") { if (show) stopShow(); else if (pick >= 0) choose(-1); else if (!outside() || !F.atRest) go(0); }
     });
-    addEventListener("keyup", (e) => { const k = e.key; if (k === "ArrowLeft" || k === "a" || k === "A") keys.delete("l"); else if (k === "ArrowRight" || k === "d" || k === "D") keys.delete("r"); else return; hands(); });
+    addEventListener("keyup", (e) => { if (keys.delete(String(e.key).toLowerCase())) hands(); });
     addEventListener("blur", () => { keys.clear(); thumbs.clear(); hands(); });
 
     // ---- the ruler ---------------------------------------------------------------------------
@@ -261,8 +261,14 @@
       $("stops").append(b); return b;
     });
     depth.addEventListener("input", () => { stopShow(); F.glide(+depth.value); });
+    // one press of an arrow key is a step that can be seen
+    const step = (el, by, set) => el.addEventListener("keydown", (e) => {
+      const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (!way || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault(); el.value = clamp(+el.value + way * by, +el.min, +el.max); set();
+    });
+    step(depth, .125, () => { stopShow(); F.glide(+depth.value); }); step(slider, 2.5, () => slider.dispatchEvent(new Event("input")));
     const letGo = (el) => el.addEventListener("pointerup", () => setTimeout(() => el.blur(), 0)); letGo(depth); letGo(slider);
-    function go(i, s) { if (i < 4) choose(-1); if (i === 0) Object.assign(F.free, room); const p = F.to(F.stop(i), s); resting = false; if (i === 0) p.then((ok) => { if (ok) resting = true; }); return p; }
+    function go(i, s) { if (i < 4) choose(-1); if (i === 0) Object.assign(F.free, room); const p = F.to(F.stop(i), s); if (i === 0) p.then((ok) => { if (ok) F.atRest = true; }); return p; }
 
     // ---- things to try -------------------------------------------------------------------------
 
@@ -349,14 +355,15 @@
       faultNo = (faultNo + 1) % NN.faults.length;
       const f = NN.faults[faultNo], g = nl.name.indexOf(f.net), back = outside() || cam.e > 9000 ? 0 : 2;
       const snap = () => { if (f.fresh) M.reset(); breakGate(g, f.v); fault = { ...f, gate: g }; F.jolt = 1; };
+      const intro = ["Break a gate", "Picking one gate out of " + num(info.gates) + ". From now on its output is stuck."];
       if (quick || F.calm) {
         // a clean game first, so that the damage on screen is all this gate's doing
-        const me = (show = { kind: "again", note: ["As good as new", "All gates repaired. Now for a different one."] });
+        const me = (show = { kind: "again", note: quick ? ["As good as new", "All gates repaired. Now for a different one."] : intro });
         M.reset(); if (F.calm && !quick) go(back);
         await later(1.7); if (show !== me) return;
         show = null; snap(); return;
       }
-      const me = (show = { kind: "break", note: ["Break a gate", "Picking one gate out of " + num(info.gates) + ". From now on its output is stuck."] });
+      const me = (show = { kind: "break", note: intro });
       await F.to({ x: L.gx[g] + 5, y: L.gy[g] + 6, h: 70 / Math.min(1, F.aspect) }, 2.6); if (show !== me) return;
       forced = 30; await later(.5); if (show !== me) return;
       snap(); await later(1.5); if (show !== me) return;
@@ -443,11 +450,14 @@
 
     const SIZES = [[.055, "about the size of a matchbox"], [.0065, "about the size of a ladybird"], [.0009, "about the size of a grain of sand"], [.000085, "about the width of a hair"], [.0000125, "a little more than a red blood cell"], [.0000012, "about the size of a bacterium"], [1e-7, "about the size of a virus"], [2.6e-9, "a little more than the width of DNA"]];
     const metres = (m) => { const [u, k] = m >= .001 ? ["mm", 1e3] : m >= 1e-6 ? ["µm", 1e6] : ["nm", 1e9], v = m * k; return `${v >= 100 ? round2(v) : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}`; };
+    let headSeen = 1;
     const put = (id, text) => { const e = $(id); if (e.textContent !== text) e.textContent = text; };
     function hud() {
       const d = F.depth(), place = outside() ? "outside" : "inside";
-      if (app.dataset.place !== place) { app.dataset.place = place; if (place === "outside") { auto = true; measure(); } }
+      if (app.dataset.place !== place) { app.dataset.place = place; document.querySelector('meta[name="theme-color"]').content = place === "outside" ? "#f5c117" : "#0c0a13"; if (place === "outside") { auto = true; measure(); } }
       if (document.activeElement !== depth || !F.pull) depth.value = d;
+      const seen = place === "outside" ? clamp(1.25 - d * 7, 0, 1) : 0, head = $("intro").style;      // the title goes as soon as the console comes closer
+      if (seen !== headSeen) { headSeen = seen; head.opacity = seen < 1 ? seen : ""; head.visibility = seen > 0 ? "" : "hidden"; }
       const n = Math.round(d); stops.forEach((b, i) => { const on = i === n; if ((b.getAttribute("aria-current") === "step") !== on) on ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
       const m = cam.h / MM / 1000, like = SIZES.find(([s]) => m / s < 1.5 && m / s > .6);
       const size = place === "outside" ? "Scroll or pinch to go inside" : `${metres(m)} from top to bottom` + (like ? `, ${like[1]}` : "");
@@ -465,7 +475,8 @@
     const born = performance.now();
     let last = performance.now(), slowFor = 0, dim = 0, dead = false, frame = 0, hashOld = 0;
     const g2 = $("screen").getContext("2d"), img = g2.createImageData(32, 32), st = { sim, pick: -1, hover: -1, near: -1, dim: 0, time: 0 };
-    view.addEventListener("webglcontextlost", (e) => { e.preventDefault(); dead = true; app.dataset.ready = "lost"; $("boottext").textContent = "The graphics stopped. Reload the page to start again."; });
+    view.addEventListener("webglcontextlost", (e) => { e.preventDefault(); dead = true; app.dataset.ready = "lost"; $("boottext").textContent = "The graphics stopped. One moment."; setTimeout(() => { $("boottext").textContent = "The graphics stopped. Reload the page to start again."; }, 8000); });
+    view.addEventListener("webglcontextrestored", () => location.reload());
 
     function tick() {
       if (dead) return;
@@ -483,9 +494,8 @@
       beep();
 
       // camera
-      if (F.leg || F.pull || Math.abs(F.pending) > .001) { if (F.pull || F.pending) resting = false; }
       const fit = 1 - Math.exp(-dt * 7); F.free.top += (room.top - F.free.top) * fit; F.free.bottom += (room.bottom - F.free.bottom) * fit;
-      if (resting && !F.leg) cam.h += (F.stop(0).h - cam.h) * (F.calm ? 1 : fit);
+      if (F.atRest && !F.leg) cam.h += (F.stop(0).h - cam.h) * (F.calm ? 1 : fit);
       if (outside() && !down.size && !F.leg) { const k = Math.exp(-dt * 1.6); F.tiltP *= k; F.tiltY *= k; }
       S.power += ((M.hold && t - born < 250 ? 0 : 1) - S.power) * (1 - Math.exp(-dt * 7));
       const sway = F.calm ? 0 : NN.Stage.ease(60, 100, cam.e / MM), idle = mouse && !show ? [mouse[0] / W - .5, mouse[1] / H - .5] : [0, 0], ease = 1 - Math.exp(-dt * 4);

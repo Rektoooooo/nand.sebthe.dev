@@ -49,7 +49,7 @@ module.exports = { lockstep, chipState, boot, word };
 
 if (require.main === module) {
   let s = 12345;
-  const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return ((s >>> 8) % n); };
+  const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.floor((s / 4294967296) * n); };
   const programs = +process.argv[2] || 40, cycles = +process.argv[3] || 1500;
   let total = 0, worst = 0; const seen = new Set();
   for (let p = 0; p < programs; p++) {

@@ -27,6 +27,7 @@
     constructor(cam, info, L) {
       this.cam = cam; this.info = info; this.L = L; this.nl = info.nl;
       this.cx = L.W / 2; this.cy = L.H / 2;
+      this.atRest = true;                     // resting at the console, and keeping it in place. Any flight or zoom ends that.
       this.tiltP = 0; this.tiltY = 0;            // how far the visitor has leaned the view
       this.wobbleP = 0; this.wobbleY = 0;
       this.pending = 0; this.anchor = null;      // zoom still to be done, and the point it is about
@@ -68,12 +69,12 @@
     get aspect() { return this.cam.w / this.cam.hpx; }
     heights() {
       const a = this.aspect, room = Math.max(.25, this.free.bottom - this.free.top);
-      return [Math.max(168 / a, 100 / room) * MM, Math.max(55, 54 / a) * MM, Math.max(6.2, 9.4 / a) * MM, Math.max(330, 250 / a), Math.max(34, 26 / a), Math.max(6.4, 5 / a), Math.max(.00115, .0010 / a)];
+      return [Math.max(168 / a, 100 / room) * MM, Math.max(55, 54 / a) * MM, Math.max(6.75, 9.4 / a) * MM, Math.max(330, 250 / a), Math.max(34, 26 / a), Math.max(6.4, 5 / a), Math.max(.00115, .0010 / a)];
     }
     /** Where stop i is. From close by, "gate" means the gate you are looking at. */
     stop(i) {
       const h = this.heights()[i], c = this.cam;
-      if (i < 3) return { x: this.cx, y: this.cy + (i === 2 ? 20 : 0), h };
+      if (i < 3) return { x: this.cx, y: this.cy + (i < 2 ? 0 : this.aspect > 1.25 ? 190 : 20), h };      // wide: a little higher, so that the buttons don't cover the picture memory
       if (i === 3) { const b = this.L.blocks[this.close() ? this.blockAt(c.x, c.y) || "arithmetic" : "arithmetic"]; return b.w < 900 && b.h < 500 ? { x: b.x + b.w / 2, y: b.y + b.h / 2, h } : { x: this.close() ? c.x : b.x + b.w / 2, y: this.close() ? c.y : b.y + b.h / 2, h }; }
       const t = this.target();
       if (i === 4) return { x: this.L.gx[t.gate] + 5, y: this.L.gy[t.gate] + 6, h };
@@ -101,7 +102,7 @@
 
     /** Fly to a view. Resolves with false if the visitor took over on the way. */
     to(v, seconds) {
-      this.halt();
+      this.halt(); this.atRest = false;
       const c = this.cam, a = { x: c.x, y: c.y, h: c.h };
       if (this.calm) { c.x = v.x; c.y = v.y; c.h = v.h; this.tiltP = this.tiltY = 0; return new Promise((r) => setTimeout(() => r(true), 60)); }
       const p = path(a, v), time = seconds || clamp(.7 + p.length * .5, .9, 7);
@@ -110,13 +111,14 @@
     halt() { const l = this.leg; this.leg = null; this.pending = 0; this.vx = this.vy = 0; this.pull = null; if (l) l.done(false); }
 
     zoomAbout(x, y, f) {
+      this.atRest = false;
       const c = this.cam, s = this.heights(), h = clamp(c.h * f, s[6] * .8, s[0] * 1.06); f = h / c.h;
       c.x = x + (c.x - x) * f; c.y = y + (c.y - y) * f; c.h = h;
     }
     /** Ask for a zoom by a factor of e^k about a window point. */
-    zoom(k, px, py) { if (this.leg) this.halt(); this.pending += k; this.anchor = [px, py]; this.pull = null; }
+    zoom(k, px, py) { if (this.leg) this.halt(); this.atRest = false; this.pending += k; this.anchor = [px, py]; this.pull = null; }
     /** Glide to a depth, for the ruler. */
-    glide(d) { if (this.leg) this.halt(); this.pull = this.heightAt(d); }
+    glide(d) { if (this.leg) this.halt(); this.atRest = false; this.pull = this.heightAt(d); }
 
     pan(dx, dy) { this.cam.x += dx; this.cam.y += dy; }
 

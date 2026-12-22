@@ -129,7 +129,8 @@ void main() {
     if (length(g.xy) < u_iris && rr(g.xy, vec2(74., 41.), 15.) < 0.) discard;
     float s1 = rr(g.xy - vec2(5.5, -6.5), vec2(74., 41.), 17.), s0 = rr(g.xy, vec2(76., 43.), 17.);
     float sh = smoothstep(-3., 17., s1), ao = smoothstep(-2., 9., s0);
-    vec3 c = vec3(.995, .755, .09) * (1. - .00035 * length(g.xy - vec2(-50., 40.)));
+    float in_ = smoothstep(0., .16, 1. - abs(v_u.y));      // the page's own yellow at the very top and bottom: a phone goes on with it behind its bars
+    vec3 c = vec3(.995, .755, .09) * (1. - .00035 * length(g.xy - vec2(-50., 40.)) * in_);
     c = mix(c * vec3(.60, .47, .30), c, sh) ; c *= mix(.55, 1., ao);
     o = vec4(c, 1.); return;
   }
@@ -230,7 +231,9 @@ void main() {
   }
   float R = max(.075, 1.5 * u_hp), many = smoothstep(1800., 250., u_h), core = 0., glow = 0.;
   for (int i = 0; i < 10; i++) { float d = length(spot[i] - g); core += lit[i] * exp(-d * d / (R * R)); glow += lit[i] * (exp(-d / (R * 2.4)) * .55 + exp(-d / (R * 9.)) * .10); }
-  c = c * (1. - .6 * min(1., core)) + (mix(vec3(1.), tint, .25) * core * 2.2 + tint * glow) * mix(.35, 1., many);
+  // from far away their lights run into each other: keep the sum level, or the picture burns out to white
+  float sum = 4. * R * R / .38, level = 1. / sqrt(1. + sum * sum);
+  c = c * (1. - .6 * min(1., core)) + (mix(vec3(1.), tint, mix(1., .25, level)) * core * 2.2 + tint * glow) * mix(.35, 1., many) * level;
   o = vec4(c * u_a, u_a);
 }`;
 

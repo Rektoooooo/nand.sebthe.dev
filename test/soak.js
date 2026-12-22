@@ -4,7 +4,7 @@ require("../js/asm.js"); require("../js/game.js");
 const { RefMachine } = require("./ref-emulator.js");
 const NN = globalThis.NN, p = NN.assemble(NN.gameSource), frames = +process.argv[2] || 200000, mash = process.argv[3] === "mash";
 const m = new RefMachine(p.words), W = p.lines.indexOf("LD r0, [port]"), Q = p.lines.indexOf("LD r0, [pace]"), L = p.lines.indexOf("MOV r0, #12");
-let s = +process.argv[4] || 5; const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; };
+let s = +process.argv[4] || 5; const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.floor((s / 4294967296) * n); };
 const pop = (x) => { let n = 0; for (; x; x &= x - 1) n++; return n; };
 let f = 0, last = 0, w = [], lost = 0, since = 0, worst = 0;
 while (f < frames) {

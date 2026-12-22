@@ -3,7 +3,7 @@
 const { lockstep } = require("./lockstep.js");
 require("../js/asm.js"); require("../js/game.js"); require("../js/snake.js");
 const NN = globalThis.NN, which = process.argv[3] || "bricks", p = NN.assemble(which === "snake" ? NN.snakeSource : NN.gameSource), N = +process.argv[2] || 60000, PER = 120;
-let s = +process.argv[4] || 9; const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; };
+let s = +process.argv[4] || 9; const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.floor((s / 4294967296) * n); };
 let l = 0, r = 0;
 const t = performance.now();
 const { info, sim, worst } = lockstep(p.words, N, s, (i) => {

@@ -4,7 +4,7 @@
 require("../js/asm.js"); require("../js/snake.js");
 const { RefMachine } = require("./ref-emulator.js");
 const NN = globalThis.NN, p = NN.assemble(NN.snakeSource), frames = +process.argv[2] || 100000, mode = process.argv[3] || "auto";
-let s = +process.argv[4] || 5; const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return (s >>> 8) % n; };
+let s = +process.argv[4] || 5; const rnd = (n) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.floor((s / 4294967296) * n); };
 const at = (label) => { for (const k in p.labelAt) if (p.labelAt[k] === label) return +k; throw new Error("no label " + label); };
 const m = new RefMachine(p.words), FRAME = at("frame"), WAIT = at("wait"), KEYS = at("nokey"), DEAD = at("dead"), START = at("start"), STEP = at("step");
 for (let i = 0; i < 128; i++) m.screen[i] = rnd(256); for (let i = 0; i < 16; i++) m.work[i] = rnd(256);
