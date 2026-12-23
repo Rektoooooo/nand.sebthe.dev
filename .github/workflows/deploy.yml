@@ -1,4 +1,5 @@
-# Publishes https://nand.sebthe.dev from the source in https://github.com/Rektoooooo/nothing-but-nand.
+# Publishes https://nand.sebthe.dev: the version of https://github.com/Rektoooooo/nothing-but-nand named in the file "version".
+# That repo writes a new one there after every push to main that passes its tests.
 name: Deploy
 
 on:
@@ -17,33 +18,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: Rektoooooo/nothing-but-nand
-          ref: main
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: node test/all.js
-      - run: mkdir dist && cp -R index.html favicon.svg preview.jpg css js dist/
-      # a new address for every version, so that nobody runs old and new files together
-      - run: |
-          version=$(git rev-parse --short=8 HEAD)
-          sed -i.bak -E "s#(src|href)=\"((js|css)/[^\"]+)\"#\1=\"\2?v=$version\"#" dist/index.html
-          rm dist/index.html.bak
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
   deploy:
-    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+      - id: source
+        run: echo "version=$(cat version)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: Rektoooooo/nothing-but-nand
+          ref: ${{ steps.source.outputs.version }}
+          path: source
+      - run: mkdir dist && cd source && cp -R index.html favicon.svg preview.jpg css js ../dist/
+      # a new address for every version, so that nobody runs old and new files together
+      - run: |
+          v=$(git -C source rev-parse --short=8 HEAD)
+          sed -i.bak -E "s#(src|href)=\"((js|css)/[^\"]+)\"#\1=\"\2?v=$v\"#" dist/index.html
+          rm dist/index.html.bak
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
