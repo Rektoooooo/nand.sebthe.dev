@@ -1,4 +1,4 @@
-# Checks the chip, then publishes the page to GitHub Pages (https://nand.sebthe.dev) on every push to main.
+# Publishes https://nand.sebthe.dev from the source in https://github.com/Rektoooooo/nothing-but-nand.
 name: Deploy
 
 on:
@@ -11,7 +11,7 @@ permissions:
   pages: write
   id-token: write
 
-# One deploy at a time; a newer push replaces a queued one.
+# One deploy at a time; a newer one replaces an older one.
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -21,27 +21,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: Rektoooooo/nothing-but-nand
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node test/ref-emulator.test.js
-      - run: node test/same-chip.js
-      - run: node test/snake.js 300000 auto
-      - run: node test/snake.js 200000 mixed
-      - run: node test/snake.js 500000 mash
-      - run: node test/soak.js 500000 mash
-      - run: node test/lockstep.js 20 400
-      - run: node test/game-on-chip.js 5000 bricks
-      - run: node test/game-on-chip.js 5000 snake
-      - run: node test/twin.js bricks 14 & a=$!; node test/twin.js snake 14 & b=$!; wait $a && wait $b
-      - run: node test/layout.js bricks
-      - run: node test/layout.js snake
-      - run: node test/ride.js bricks
-      - run: node test/ride.js snake
-      - run: mkdir dist && cp -R index.html favicon.svg preview.jpg CNAME css js dist/
+      - run: node test/all.js
+      - run: mkdir dist && cp -R index.html favicon.svg preview.jpg css js dist/
       # a new address for every version, so that nobody runs old and new files together
       - run: |
-          sed -i.bak -E "s#(src|href)=\"((js|css)/[^\"]+)\"#\1=\"\2?v=${GITHUB_SHA::8}\"#" dist/index.html
+          version=$(git rev-parse --short=8 HEAD)
+          sed -i.bak -E "s#(src|href)=\"((js|css)/[^\"]+)\"#\1=\"\2?v=$version\"#" dist/index.html
           rm dist/index.html.bak
       - uses: actions/upload-pages-artifact@v3
         with:
