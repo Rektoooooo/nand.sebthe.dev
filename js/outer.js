@@ -233,7 +233,7 @@ void main() {
   for (int i = 0; i < 10; i++) { float d = length(spot[i] - g); core += lit[i] * exp(-d * d / (R * R)); glow += lit[i] * (exp(-d / (R * 2.4)) * .55 + exp(-d / (R * 9.)) * .10); }
   // from far away their lights run into each other: keep the sum level, or the picture burns out to white
   float sum = 4. * R * R / .38, level = 1. / sqrt(1. + sum * sum);
-  c = c * (1. - .6 * min(1., core)) + (mix(vec3(1.), tint, mix(1., .25, level)) * core * 2.2 + tint * glow) * mix(.35, 1., many) * level;
+  c = c * (1. - .6 * min(1., core) * level) + (mix(vec3(1.), tint, mix(1., .25, level)) * core * 2.2 + tint * glow) * mix(.35, 1., many) * level;
   o = vec4(c * u_a, u_a);
 }`;
 

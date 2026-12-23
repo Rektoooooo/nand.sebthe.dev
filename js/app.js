@@ -458,7 +458,7 @@
       if (document.activeElement !== depth || !F.pull) depth.value = d;
       const seen = place === "outside" ? clamp(1.25 - d * 7, 0, 1) : 0, head = $("intro").style;      // the title goes as soon as the console comes closer
       if (seen !== headSeen) { headSeen = seen; head.opacity = seen < 1 ? seen : ""; head.visibility = seen > 0 ? "" : "hidden"; }
-      const n = Math.round(d); stops.forEach((b, i) => { const on = i === n; if ((b.getAttribute("aria-current") === "step") !== on) on ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
+      const n = cam.e > 1.1 ? Math.round(d) : 6; stops.forEach((b, i) => { const on = i === n; if ((b.getAttribute("aria-current") === "step") !== on) on ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current"); });
       const m = cam.h / MM / 1000, like = SIZES.find(([s]) => m / s < 1.5 && m / s > .6);
       const size = place === "outside" ? "Scroll or pinch to go inside" : `${metres(m)} from top to bottom` + (like ? `, ${like[1]}` : "");
       put("size", size); depth.setAttribute("aria-valuetext", `${NN.levels[n].name}, ${size}`);
